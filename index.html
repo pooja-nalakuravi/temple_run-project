@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#10190f" />
+  <meta name="description" content="Pooja Nalakuravi — 3D Temple Run inspired developer portfolio." />
+  <title>Pooja Nalakuravi | Temple Run Portfolio</title>
+  <style>
+    :root{--gold:#f6c453;--gold2:#ffe6a0;--ink:#10170f;--panel:rgba(12,22,15,.88);--muted:#c8d0bf}
+    *{box-sizing:border-box} html{scroll-behavior:smooth} body{margin:0;background:#0b120c;color:#fff;font-family:Inter,Segoe UI,Arial,sans-serif;overflow-x:hidden}
+    button,a{font:inherit} button{cursor:pointer} a{color:inherit}
+    #scene{position:fixed;inset:0;z-index:0;background:radial-gradient(ellipse at 50% 25%,#35502b,#101b13 60%,#080d09)}
+    #scene canvas{display:block;width:100%;height:100%}
+    .shade{position:fixed;inset:0;z-index:1;pointer-events:none;background:linear-gradient(90deg,rgba(4,10,6,.72),transparent 65%),linear-gradient(0deg,rgba(3,8,5,.72),transparent 55%)}
+    .topbar{position:fixed;z-index:20;top:0;left:0;right:0;display:flex;align-items:center;justify-content:space-between;padding:16px clamp(16px,4vw,56px);background:linear-gradient(180deg,rgba(5,12,7,.88),transparent);gap:18px}
+    .brand{font-weight:900;letter-spacing:.11em;color:var(--gold);text-decoration:none;text-transform:uppercase;font-size:clamp(13px,2vw,17px)}
+    .nav{display:flex;align-items:center;gap:clamp(10px,2vw,26px)} .nav a{text-decoration:none;color:#edf2e8;font-size:13px;font-weight:700;letter-spacing:.04em;transition:.2s}.nav a:hover{color:var(--gold)}
+    .menu-toggle{display:none;background:#1a2a1b;color:white;border:1px solid #65764c;border-radius:10px;padding:9px 12px}
+    .hero{position:relative;z-index:3;min-height:100svh;display:flex;align-items:center;padding:110px clamp(20px,9vw,140px) 60px}
+    .hero-copy{max-width:650px;text-shadow:0 3px 24px #000}.eyebrow{color:var(--gold);font-weight:800;letter-spacing:.24em;text-transform:uppercase;font-size:12px}
+    h1{font-size:clamp(42px,8vw,94px);line-height:.94;margin:18px 0 20px;letter-spacing:-.055em;text-transform:uppercase}
+    h1 span{color:var(--gold);display:block;text-shadow:0 0 30px #c68a27}
+    .hero p{font-size:clamp(15px,2vw,19px);line-height:1.7;color:#e0e8d8;max-width:560px}
+    .actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
+    .btn{border:1px solid rgba(255,226,155,.55);border-radius:999px;padding:13px 22px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;font-size:12px;transition:transform .2s,background .2s}
+    .btn:hover{transform:translateY(-3px)}.primary{background:linear-gradient(135deg,#ffe18a,#c98a25);color:#1b170b;box-shadow:0 8px 30px #c98a2544}.secondary{background:rgba(8,18,11,.65);color:#fff}
+    .hint{margin-top:25px;color:#c4d0bd;font-size:12px;letter-spacing:.04em}
+    .hud{position:fixed;z-index:12;left:18px;bottom:18px;display:none;gap:10px;align-items:center;flex-wrap:wrap}
+    .hud.show{display:flex}.pill{background:rgba(8,17,10,.82);border:1px solid #71804c;border-radius:12px;padding:9px 13px;font-size:12px;color:#f7e7b5;backdrop-filter:blur(10px)}
+    .game-actions{position:fixed;z-index:12;right:18px;bottom:18px;display:none;gap:8px}.game-actions.show{display:flex}
+    .game-actions button,.mobile-controls button{background:rgba(10,20,12,.86);color:#fff;border:1px solid #9c914d;border-radius:12px;padding:10px 14px;font-weight:800}
+    .mobile-controls{position:fixed;z-index:14;bottom:75px;left:50%;transform:translateX(-50%);display:none;gap:10px}
+    .mobile-controls button{width:54px;height:50px;font-size:18px}
+    .panel{position:fixed;z-index:30;inset:0;display:none;align-items:center;justify-content:center;padding:22px;background:rgba(3,8,4,.72);backdrop-filter:blur(8px)}
+    .panel.open{display:flex}.panel-card{width:min(680px,100%);max-height:82svh;overflow:auto;background:linear-gradient(145deg,rgba(28,45,27,.97),rgba(9,17,11,.98));border:1px solid #a88a43;border-radius:22px;padding:clamp(22px,4vw,38px);box-shadow:0 25px 90px #000}
+    .panel-card h2{margin:0 0 12px;color:var(--gold);font-size:clamp(26px,5vw,42px)}.panel-card p,.panel-card li{color:#e1e9dc;line-height:1.7}.panel-card .close{float:right;background:transparent;color:#fff;border:1px solid #73815b;border-radius:50%;width:36px;height:36px}
+    .chips{display:flex;flex-wrap:wrap;gap:9px;margin:18px 0}.chip{padding:8px 12px;border:1px solid #8b8249;border-radius:999px;color:#ffe4a0;background:#ffffff0b;font-size:13px}
+    .contact-link{display:inline-block;margin:7px 8px 0 0;color:#ffe19a;text-decoration:none;border-bottom:1px solid #ffe19a;padding-bottom:3px}
+    .toast{position:fixed;z-index:40;top:84px;left:50%;transform:translateX(-50%);background:#f6c453;color:#171407;padding:10px 16px;border-radius:999px;font-weight:800;font-size:12px;display:none}
+    .toast.show{display:block}.footer-note{position:relative;z-index:3;text-align:center;padding:24px;color:#c1cbb9;font-size:12px;background:#08100a}
+    @media(max-width:760px){.menu-toggle{display:block}.nav{display:none;position:absolute;top:60px;right:16px;left:16px;padding:16px;background:rgba(8,17,10,.97);border:1px solid #637447;border-radius:16px;flex-direction:column;align-items:stretch}.nav.open{display:flex}.nav a{padding:10px}.hero{align-items:flex-end;padding-top:125px;padding-bottom:115px}.hero-copy{max-width:600px}.hero p{max-width:480px}.mobile-controls{display:flex}.shade{background:linear-gradient(0deg,rgba(3,8,5,.8),transparent 80%)}} 
+    @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
+  </style>
+</head>
+<body>
+  <div id="scene" aria-hidden="true"></div><div class="shade"></div>
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="Pooja home">PN / ADVENTURE</a>
+    <button class="menu-toggle" id="menuToggle" aria-expanded="false" aria-label="Open menu">☰ MENU</button>
+    <nav class="nav" id="nav">
+      <a href="#home" data-panel="home">HOME</a><a href="#about" data-panel="about">ABOUT</a><a href="#skills" data-panel="skills">SKILLS</a><a href="#projects" data-panel="projects">PROJECTS</a><a href="#education" data-panel="education">EDUCATION</a><a href="#contact" data-panel="contact">CONTACT</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero" id="home">
+      <div class="hero-copy">
+        <div class="eyebrow">A developer quest • 3D portfolio</div>
+        <h1>POOJA <span>NALAKURAVI</span></h1>
+        <p>Welcome to my digital temple. Run through the adventure, collect the golden knowledge, and explore my journey as a developer.</p>
+        <div class="actions">
+          <button class="btn primary" id="startBtn">▶ Start Adventure</button>
+          <button class="btn secondary" data-open="about">Explore Portfolio</button>
+          <button class="btn secondary" id="soundBtn" aria-pressed="false">♫ Sound: Off</button>
+        </div>
+        <div class="hint">DESKTOP: ← → move · ↑ / SPACE jump · ↓ slide &nbsp; | &nbsp; MOBILE: swipe or use controls</div>
+      </div>
+    </section>
+  </main>
+
+  <div class="hud" id="hud"><div class="pill">SCORE: <b id="score">0</b></div><div class="pill">COINS: <b id="coins">0</b></div><div class="pill" id="gameStatus">RUNNING</div></div>
+  <div class="game-actions" id="gameActions"><button id="pauseBtn">Ⅱ Pause</button><button id="exitBtn">✕ Exit Run</button></div>
+  <div class="mobile-controls" id="mobileControls"><button data-move="left" aria-label="Move left">◀</button><button data-move="jump" aria-label="Jump">▲</button><button data-move="right" aria-label="Move right">▶</button><button data-move="slide" aria-label="Slide">▼</button></div>
+  <div class="toast" id="toast" role="status"></div>
+
+  <div class="panel" id="panel" role="dialog" aria-modal="true" aria-labelledby="panelTitle">
+    <div class="panel-card"><button class="close" id="closePanel" aria-label="Close">×</button><div id="panelContent"></div></div>
+  </div>
+
+  <footer class="footer-note">© <span id="year"></span> Pooja Nalakuravi • Built with HTML, CSS, JavaScript & Three.js</footer>
+
+  <script type="module">
+    import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+
+    const sceneHost = document.getElementById('scene');
+    const scene = new THREE.Scene();
+    scene.fog = new THREE.FogExp2(0x172719, 0.035);
+    const camera = new THREE.PerspectiveCamera(62, innerWidth/innerHeight, .1, 180);
+    camera.position.set(0, 5.4, 11.5);
+    const renderer = new THREE.WebGLRenderer({antialias:true, alpha:true});
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 1.7));
+    renderer.setSize(innerWidth, innerHeight);
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    sceneHost.appendChild(renderer.domElement);
+
+    scene.add(new THREE.HemisphereLight(0xc9e5b0,0x202719,2.1));
+    const moon = new THREE.DirectionalLight(0xffd88a,3.1); moon.position.set(-5,12,7); moon.castShadow=true; scene.add(moon);
+    const greenLight = new THREE.PointLight(0x4d9a43,22,35); greenLight.position.set(5,5,-9); scene.add(greenLight);
+
+    const mat=(color,roughness=.8,metalness=0)=>new THREE.MeshStandardMaterial({color,roughness,metalness});
+    const stone=mat(0x686b4d), darkStone=mat(0x333c2c), moss=mat(0x315b2b), gold=mat(0xf5bd3e,.28,.72), wood=mat(0x4a3020);
+    const floor = new THREE.Mesh(new THREE.PlaneGeometry(14,180),mat(0x414936)); floor.rotation.x=-Math.PI/2; floor.position.set(0,-.15,-65); floor.receiveShadow=true; scene.add(floor);
+    // Three-lane stone path
+    for(let x=-1;x<=1;x++){const lane=new THREE.Mesh(new THREE.BoxGeometry(3.7,.25,180),stone);lane.position.set(x*3.8,-.05,-65);lane.receiveShadow=true;lane.castShadow=true;scene.add(lane)}
+    // Temple pillars, torches, trees and distant ruins
+    for(let z=4;z>-125;z-=8){
+      for(const side of [-1,1]){
+        const x=side*6.3;
+        const pillar=new THREE.Group();
+        const base=new THREE.Mesh(new THREE.BoxGeometry(1.35,.55,1.35),darkStone);base.position.y=.25;
+        const shaft=new THREE.Mesh(new THREE.CylinderGeometry(.48,.62,4.2,8),stone);shaft.position.y=2.55;
+        const cap=new THREE.Mesh(new THREE.BoxGeometry(1.45,.45,1.45),darkStone);cap.position.y=4.85;
+        pillar.add(base,shaft,cap);pillar.position.set(x,0,z);pillar.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});scene.add(pillar);
+        if(z%16===4){const flame=new THREE.PointLight(0xff8a26,8,9);flame.position.set(x-side*.8,3.8,z);scene.add(flame);
+          const bowl=new THREE.Mesh(new THREE.CylinderGeometry(.28,.38,.55,8),wood);bowl.position.set(x-side*.8,3.3,z);scene.add(bowl)}
+      }
+      if(z%16===4){for(let side of [-1,1]){const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.18,.35,3.8,7),wood);trunk.position.set(side*(9+Math.random()*3),1.8,z-3);scene.add(trunk);
+        for(let k=0;k<3;k++){const crown=new THREE.Mesh(new THREE.IcosahedronGeometry(1.5+Math.random(),1),moss);crown.position.set(trunk.position.x+(Math.random()-.5)*2,3.5+k*.7,z-3);scene.add(crown)}}}
+    }
+    // distant temple gate
+    const gate=new THREE.Group();const gateMat=mat(0x77704e);
+    for(let x of [-4.4,4.4]){const p=new THREE.Mesh(new THREE.BoxGeometry(1.3,8,1.4),gateMat);p.position.set(x,4,-38);gate.add(p)}
+    const lintel=new THREE.Mesh(new THREE.BoxGeometry(10,1.5,1.5),gateMat);lintel.position.set(0,8,-38);gate.add(lintel);scene.add(gate);
+
+    // Player avatar: stylised adventurer made from primitive geometry
+    const player=new THREE.Group();const body=new THREE.Mesh(new THREE.CapsuleGeometry(.48,.95,4,8),mat(0x9c5427));body.position.y=1.2;
+    const head=new THREE.Mesh(new THREE.SphereGeometry(.38,16,12),mat(0xd9a16e));head.position.y=2.15;
+    const hair=new THREE.Mesh(new THREE.SphereGeometry(.4,16,10,0,Math.PI*2,0,Math.PI*.55),mat(0x241a13));hair.position.y=2.3;
+    const pack=new THREE.Mesh(new THREE.BoxGeometry(.65,.8,.3),mat(0x35513a));pack.position.set(0,1.25,.48);
+    const legL=new THREE.Mesh(new THREE.BoxGeometry(.25,.72,.3),mat(0x242b24));legL.position.set(-.22,.35,0);
+    const legR=legL.clone();legR.position.x=.22;
+    player.add(body,head,hair,pack,legL,legR);player.position.set(0,0,3);player.visible=false;scene.add(player);
+    const playerParts={legL,legR,body};
+
+    const obstacles=[],coinObjects=[];
+    function makeObstacle(lane,z,type='rock'){
+      const g=new THREE.Group();let mesh;
+      if(type==='arch'){mesh=new THREE.Mesh(new THREE.BoxGeometry(2.2,1.2,.9),darkStone);mesh.position.y=2.5}
+      else if(type==='log'){mesh=new THREE.Mesh(new THREE.CylinderGeometry(.45,.45,2.3,10),wood);mesh.rotation.z=Math.PI/2;mesh.position.y=.65}
+      else{mesh=new THREE.Mesh(new THREE.DodecahedronGeometry(.8,0),darkStone);mesh.position.y=.65}
+      mesh.castShadow=true;g.add(mesh);g.position.set(lane*3.8,0,z);scene.add(g);obstacles.push({group:g,type,lane,hit:false});
+    }
+    function makeCoin(lane,z){const c=new THREE.Mesh(new THREE.TorusGeometry(.34,.12,8,18),gold);c.position.set(lane*3.8,1.5,z);c.rotation.y=Math.PI/2;scene.add(c);coinObjects.push(c)}
+    let running=false,paused=false,score=0,coins=0,lane=0,speed=0.24,spawnTimer=0,gameClock=0;
+    const hud=document.getElementById('hud'), gameActions=document.getElementById('gameActions');
+    const scoreEl=document.getElementById('score'),coinsEl=document.getElementById('coins'),statusEl=document.getElementById('gameStatus');
+    const toastEl=document.getElementById('toast');
+    function toast(msg){toastEl.textContent=msg;toastEl.classList.add('show');setTimeout(()=>toastEl.classList.remove('show'),1800)}
+    function move(dir){if(!running||paused)return;if(dir==='left')lane=Math.max(-1,lane-1);if(dir==='right')lane=Math.min(1,lane+1);if(dir==='jump'){player.position.y=1.35;setTimeout(()=>{if(player)player.position.y=0},520)}if(dir==='slide'){player.scale.y=.55;setTimeout(()=>player.scale.y=1,500)}}
+    function startGame(){score=0;coins=0;lane=0;speed=.24;spawnTimer=0;gameClock=0;obstacles.forEach(o=>scene.remove(o.group));coinObjects.forEach(c=>scene.remove(c));obstacles.length=0;coinObjects.length=0;player.visible=true;player.position.set(0,0,3);running=true;paused=false;hud.classList.add('show');gameActions.classList.add('show');document.getElementById('pauseBtn').textContent='Ⅱ Pause';statusEl.textContent='RUNNING';document.querySelector('.hero').style.opacity='.22';toast('Adventure started! Collect coins and dodge obstacles.')}
+    function endGame(){running=false;statusEl.textContent='GAME OVER';toast('Run ended — press Start Adventure to play again.');document.getElementById('startBtn').textContent='↻ Play Again'}
+    function pauseGame(){if(!running)return;paused=!paused;document.getElementById('pauseBtn').textContent=paused?'▶ Resume':'Ⅱ Pause';statusEl.textContent=paused?'PAUSED':'RUNNING'}
+    function exitGame(){running=false;paused=false;player.visible=false;hud.classList.remove('show');gameActions.classList.remove('show');document.querySelector('.hero').style.opacity='1';document.getElementById('startBtn').textContent='▶ Start Adventure'}
+    document.getElementById('startBtn').addEventListener('click',startGame);
+    document.getElementById('pauseBtn').addEventListener('click',pauseGame);document.getElementById('exitBtn').addEventListener('click',exitGame);
+    document.querySelectorAll('[data-move]').forEach(b=>b.addEventListener('click',()=>move(b.dataset.move)));
+    addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown',' '].includes(e.key)){if(running)e.preventDefault();if(e.key==='ArrowLeft')move('left');if(e.key==='ArrowRight')move('right');if(e.key==='ArrowUp'||e.key===' ')move('jump');if(e.key==='ArrowDown')move('slide')}});
+    let touchX=0,touchY=0;addEventListener('touchstart',e=>{touchX=e.changedTouches[0].clientX;touchY=e.changedTouches[0].clientY},{passive:true});
+    addEventListener('touchend',e=>{if(!running)return;const dx=e.changedTouches[0].clientX-touchX,dy=e.changedTouches[0].clientY-touchY;if(Math.abs(dx)>30)move(dx>0?'right':'left');else if(Math.abs(dy)>30)move(dy<0?'jump':'slide')},{passive:true});
+
+    const panel=document.getElementById('panel'),panelContent=document.getElementById('panelContent');
+    const content={
+      about:`<h2 id="panelTitle">The Adventurer</h2><p>Hello! I'm <b>Pooja Nalakuravi</b>, a BCA graduate and aspiring software developer interested in building useful, creative digital experiences. I enjoy learning programming, solving problems, and developing web applications.</p><p><b>Career focus:</b> Python Full Stack Development and software engineering.</p>`,
+      skills:`<h2 id="panelTitle">Skills Treasure Room</h2><p>Technologies and concepts I have worked with or studied:</p><div class="chips">${['Python','Java','C#','HTML5','CSS3','JavaScript','ReactJS','SQL','MySQL','DBMS','Data Structures','Git','GitHub'].map(x=>`<span class="chip">${x}</span>`).join('')}</div><p>I'm continuously improving my skills through practice and projects.</p>`,
+      projects:`<h2 id="panelTitle">Ancient Project Library</h2><h3>01 · Cervical Cancer Guidelines Project</h3><p>Formulation and implementation of Government of India guidelines for screening and management of cervical cancer.</p><p><b>Focus:</b> healthcare research, screening guidelines, documentation and implementation planning.</p><h3>02 · Cancer Detection and Prevention System</h3><p>An academic project concept focused on cancer awareness, detection and prevention.</p><p><i>Add your verified GitHub repository and live-demo URLs here when published.</i></p>`,
+      education:`<h2 id="panelTitle">Education Hall</h2><ul><li><b>Bachelor of Computer Applications (BCA)</b> · 2026</li><li><b>Pre-University Course (PUC)</b> · 2023</li><li><b>SSLC</b> · 2021</li></ul><p>Academic journey in computer applications and foundational programming.</p>`,
+      contact:`<h2 id="panelTitle">Reach the Temple Exit</h2><p>I'd be happy to connect about entry-level software development opportunities, projects, and learning collaborations.</p><p><a class="contact-link" href="mailto:poojap0776@gmail.com">✉ Email: poojap0776@gmail.com</a><br><a class="contact-link" href="https://www.linkedin.com/in/pooja-nalkuravi-41b7163a5/" target="_blank" rel="noopener noreferrer">↗ LinkedIn: Pooja Nalakuravi</a></p><p>Phone: 7676738218</p><p><i>To enable Download Resume, add your resume PDF to this project as <b>resume.pdf</b> and add a link to it here.</i></p><a class="contact-link" href="resume.pdf" download>↓ Download Resume (add resume.pdf)</a>`
+    };
+    function openPanel(key){if(key==='home')return;panelContent.innerHTML=content[key]||content.about;panel.classList.add('open');document.getElementById('nav').classList.remove('open')}
+    document.querySelectorAll('[data-open]').forEach(b=>b.addEventListener('click',()=>openPanel(b.dataset.open)));
+    document.querySelectorAll('[data-panel]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();openPanel(a.dataset.panel)}));
+    document.getElementById('closePanel').addEventListener('click',()=>panel.classList.remove('open'));
+    panel.addEventListener('click',e=>{if(e.target===panel)panel.classList.remove('open')});
+    document.getElementById('menuToggle').addEventListener('click',()=>{const n=document.getElementById('nav');n.classList.toggle('open');document.getElementById('menuToggle').setAttribute('aria-expanded',n.classList.contains('open'))});
+    document.getElementById('year').textContent=new Date().getFullYear();
+
+    // Optional lightweight synthesized ambience; starts only after the visitor opts in.
+    let audioCtx=null,osc=null;const soundBtn=document.getElementById('soundBtn');
+    soundBtn.addEventListener('click',async()=>{try{if(!audioCtx){audioCtx=new (window.AudioContext||window.webkitAudioContext)();osc=audioCtx.createOscillator();const gain=audioCtx.createGain();osc.type='sine';osc.frequency.value=72;gain.gain.value=.012;osc.connect(gain);gain.connect(audioCtx.destination);osc.start()}if(audioCtx.state==='suspended')await audioCtx.resume();const on=soundBtn.getAttribute('aria-pressed')!=='true';soundBtn.setAttribute('aria-pressed',String(on));soundBtn.textContent=on?'♫ Sound: On':'♫ Sound: Off';audioCtx.state==='running'&&audioCtx.suspend();if(on)await audioCtx.resume()}catch(err){toast('Audio is not available in this browser.')}});
+
+    const clock=new THREE.Clock();
+    function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.05);const t=clock.elapsedTime;
+      if(running&&!paused){
+        gameClock+=dt;score+=Math.floor(dt*12);scoreEl.textContent=score;player.position.x+=(lane*3.8-player.position.x)*Math.min(1,dt*10);
+        playerParts.legL.rotation.x=Math.sin(t*13)*.65;playerParts.legR.rotation.x=-Math.sin(t*13)*.65;player.position.y=Math.abs(Math.sin(t*13))*.08;
+        spawnTimer+=dt;if(spawnTimer>1.0){spawnTimer=0;const l=Math.floor(Math.random()*3)-1;makeObstacle(l,-95,Math.random()>.5?'rock':'log');if(Math.random()>.3)makeCoin(Math.floor(Math.random()*3)-1,-90)}
+        for(let i=obstacles.length-1;i>=0;i--){const o=obstacles[i];o.group.position.z+=speed*60*dt;if(o.group.position.z>1&&o.group.position.z<5&&o.lane===lane&&!o.hit){o.hit=true;if(player.position.y<.8&&player.scale.y>.8){endGame()}}if(o.group.position.z>12){scene.remove(o.group);obstacles.splice(i,1)}}
+        for(let i=coinObjects.length-1;i>=0;i--){const c=coinObjects[i];c.position.z+=speed*60*dt;c.rotation.z+=dt*3;if(c.position.z>1&&c.position.z<5&&Math.abs(c.position.x-player.position.x)<1.4){coins++;coinsEl.textContent=coins;scene.remove(c);coinObjects.splice(i,1);continue}if(c.position.z>12){scene.remove(c);coinObjects.splice(i,1)}}
+        speed=Math.min(.42,speed+dt*.0015);
+      }
+      camera.position.x+=(player.visible?player.position.x*.12:0-camera.position.x)*dt*1.5;camera.lookAt(0,2,-12);
+      renderer.render(scene,camera);
+    } animate();
+    addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.7))});
+  </script>
+</body>
+</html>
